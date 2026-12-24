@@ -1,0 +1,43 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+@custom-variant dark (&:is(.dark *));
+@theme inline {
+ --font-sans: 'Manrope', sans-serif;
+ --color-background: var(--background); --color-foreground: var(--foreground);
+ --color-card: var(--card); --color-card-foreground: var(--foreground);
+ --color-popover: var(--popover); --color-popover-foreground: var(--foreground);
+ --color-primary: var(--primary); --color-primary-foreground: var(--background);
+ --color-secondary: var(--secondary); --color-secondary-foreground: var(--foreground);
+ --color-muted: var(--secondary); --color-muted-foreground: var(--muted-foreground);
+ --color-accent: var(--accent); --color-accent-foreground: var(--primary);
+ --color-border: var(--border); --color-input: var(--border); --color-ring: var(--primary);
+ --color-destructive: var(--primary); --color-destructive-foreground: var(--background);
+ --radius-sm: .5rem; --radius-md: .75rem; --radius-lg: 1rem; --radius-xl: 1.25rem;
+}
+:root { color-scheme: dark; --background: oklch(0.145 0 0); --foreground: oklch(0.95 0.012 85); --card: oklch(0.185 0.003 85 / .82); --popover: oklch(0.21 0.004 85); --primary: oklch(0.813 0.158 81.5); --secondary: oklch(0.23 0.004 85); --muted-foreground: oklch(0.66 0.012 85); --accent: oklch(0.813 0.158 81.5 / .1); --border: oklch(0.95 0.012 85 / .1); }
+@layer base {
+ * { border-color: var(--border); }
+ body { margin: 0; background: #0A0A0A; color: var(--foreground); font-family: var(--font-sans); }
+ button, a, input, textarea, [role=combobox] { transition: background-color .2s, border-color .2s, border-radius .2s, color .2s; }
+ button, [role=combobox] { cursor: pointer; }
+ button:hover, input:hover, textarea:hover, [role=combobox]:hover { border-radius: 999px; }
+ textarea:hover { border-radius: 1.5rem; }
+ input, textarea { outline: none; }
+ input:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 2px var(--accent); }
+ button:focus-visible, a:focus-visible, [role=combobox]:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
+ ::selection { background: var(--primary); color: var(--background); }
+}
+@utility glass { background: var(--card); backdrop-filter: blur(16px); border: 1px solid var(--border); }
+@utility panel { background: var(--card); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: 1rem; transition: border-color .25s; &:hover { border-color: color-mix(in oklab, var(--primary) 50%, transparent); } }
+@utility field { width: 100%; min-height: 44px; background: var(--background); border: 1px solid var(--border); border-radius: .75rem; padding: .75rem 1rem; font-size: .875rem; }
+@utility eyebrow { font-size: .68rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--primary); }
+.ambient { position: fixed; inset: 0; pointer-events: none; z-index: -1; overflow: hidden; background-image: linear-gradient(var(--accent) 1px,transparent 1px),linear-gradient(90deg,var(--accent) 1px,transparent 1px); background-size: 76px 76px; }
+.ambient::after { content:''; position:absolute; inset:0; background:linear-gradient(to bottom, transparent, var(--background) 75%); }
+.glow { position:absolute; width:600px; height:600px; border-radius:100%; background:radial-gradient(circle, color-mix(in oklab,var(--primary) 9%,transparent),transparent 65%); animation:drift 24s ease-in-out infinite alternate; }
+.glow:first-child { top:-300px; left:30%; } .glow:nth-child(2) { top:25%; right:-350px; animation-delay:-12s; }
+@keyframes drift { to { transform:translate(130px,100px); } }
+.business-cover { background:linear-gradient(120deg,var(--accent),transparent); position:relative; overflow:hidden; }
+.business-cover::after { content:''; position:absolute; width:210px;height:210px;border:1px solid color-mix(in oklab,var(--primary) 12%,transparent);border-radius:50%;right:-50px;top:-100px;box-shadow:0 0 0 25px color-mix(in oklab,var(--primary) 3%,transparent),0 0 0 50px color-mix(in oklab,var(--primary) 2%,transparent); }
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
+.google-button { background: #131314; border: 1px solid #8E918F; color: #E3E3E3; }

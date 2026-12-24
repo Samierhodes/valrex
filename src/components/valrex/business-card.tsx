@@ -1,0 +1,16 @@
+import {useEffect,useRef} from 'react';
+import {Link} from '@tanstack/react-router';
+import {MapPin,ArrowUpRight,Shirt,Utensils,Sparkles,Laptop,Sprout,Armchair} from 'lucide-react';
+import {initials,type Listing} from '@/lib/valrex';
+import {SaveButton} from './shared';
+import {useServerFn} from '@tanstack/react-start';
+import {useMutation} from '@tanstack/react-query';
+import {recordAdEvent} from '@/lib/platform.functions';
+export const categoryIcons={Fashion:Shirt,Food:Utensils,Beauty:Sparkles,Tech:Laptop,Agriculture:Sprout,Home:Armchair};
+let visitor:string|undefined;
+function visitorId(){return visitor??(visitor=crypto.randomUUID());}
+export function BusinessCard({business:b,ad}:Listing){const ref=useRef<HTMLElement>(null);const fn=useServerFn(recordAdEvent);const event=useMutation({mutationFn:fn});
+ useEffect(()=>{if(!ad||!ref.current)return;const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){event.mutate({data:{id:ad.id,visitor_id:visitorId(),kind:'impression'}});observer.disconnect();}},{threshold:.5});observer.observe(ref.current);return()=>observer.disconnect();},[ad?.id]);
+ const Icon=categoryIcons[b.category as keyof typeof categoryIcons]??Shirt;
+ return <article ref={ref} className={`panel group overflow-hidden ${ad?'border-primary/25':''}`}><div className="business-cover flex h-[116px] items-center justify-between p-5"><div className="relative z-10 flex size-[65px] items-center justify-center overflow-hidden rounded-2xl border border-primary/15 bg-background/70 text-[24px] font-bold tracking-tight text-primary">{b.logo_url?<img src={b.logo_url} alt={`${b.name} logo`} className="size-full object-cover" loading="lazy"/>:initials(b.name)}</div><div className="relative z-10 self-start"><SaveButton id={b.id}/></div>{ad&&<span className="absolute bottom-3 right-4 z-10 flex items-center gap-1.5 rounded-full border border-primary/20 bg-background/80 px-2.5 py-1 text-[10px] font-semibold text-primary"><Sparkles className="size-3"/>Sponsored</span>}</div><div className="p-5"><div className="mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[.12em] text-primary"><Icon className="size-3"/>{b.category}</div><Link to="/business/$id" params={{id:b.id}} className="block rounded-xl text-[18px] font-bold tracking-tight hover:text-primary" onClick={()=>{if(ad)event.mutate({data:{id:ad.id,visitor_id:visitorId(),kind:'click'}});}}>{b.name}</Link><p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground"><MapPin className="size-3.5"/>{b.city}, Nigeria</p><p className="mt-4 min-h-10 text-[12px] leading-relaxed text-muted-foreground">{b.tagline}</p><div className="mt-4 flex items-center justify-between border-t border-border pt-4"><span className="text-[10px] text-muted-foreground">{b.is_sample?'Sample business':'Independent business'}</span><Link to="/business/$id" params={{id:b.id}} className="flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold text-foreground hover:bg-accent hover:text-primary" onClick={()=>{if(ad)event.mutate({data:{id:ad.id,visitor_id:visitorId(),kind:'click'}});}}>Explore <ArrowUpRight className="size-3.5"/></Link></div></div></article>;
+}

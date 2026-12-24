@@ -1,0 +1,21 @@
+import { z } from 'zod';
+import type { Database } from '@/integrations/supabase/types';
+export const categories = ['Fashion','Food','Beauty','Tech','Agriculture','Home'] as const;
+export const cities = ['Lagos','Abuja','Ibadan','Kano','Port Harcourt','Enugu'] as const;
+export type Business = Database['public']['Tables']['businesses']['Row'] & { logo_url?: string };
+export type Ad = Database['public']['Tables']['ads']['Row'];
+export type Product = Database['public']['Tables']['products']['Row'];
+export type Listing = { business: Business; ad: Ad | null };
+const handle = z.string().trim().max(100).regex(/^@?[a-zA-Z0-9._-]*$/, 'Enter a handle, not a full URL');
+export const businessSchema = z.object({name:z.string().trim().min(2).max(80), category:z.enum(categories),city:z.enum(cities),tagline:z.string().trim().min(1).max(120),about:z.string().trim().max(2000),whatsapp:z.string().regex(/^[1-9][0-9]{7,14}$/, 'Use an international number, e.g. 2348012345678'),instagram:handle,tiktok:handle,facebook:handle,youtube:handle,pinterest:handle,logo_path:z.string().max(250).nullable()});
+export const adSchema = z.object({headline:z.string().trim().min(1).max(50),text:z.string().trim().min(1).max(100),target_category:z.enum(categories),target_city:z.enum(cities),published:z.boolean()});
+export const productSchema = z.object({name:z.string().trim().min(1).max(100),price:z.number().finite().min(0).max(9999999999)});
+export const enquirySchema=z.object({business_id:z.uuid(),name:z.string().trim().min(1).max(80),message:z.string().trim().min(1).max(1000),website:z.string().max(100).default('')});
+export const aiSchema=z.object({goal:z.enum(['Get new customers','Promote a product','Announce an offer']),tone:z.enum(['Friendly','Professional','Bold']),brief:z.string().trim().min(1).max(500)});
+export const optionsSchema=z.object({options:z.array(z.object({headline:z.string().min(1).max(50),text:z.string().min(1).max(100)})).length(3)});
+export const money=(n:number)=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(n);
+export const initials=(name:string)=>name.split(/\s+/).slice(0,2).map(s=>s.charAt(0)).join('').toUpperCase();
+export const clickRate=(clicks:number,impressions:number)=>impressions ? clicks/impressions*100:0;
+export function socialLink(platform:string,handle:string) { const value=handle.replace(/^@/,''); if(!/^[a-zA-Z0-9._-]+$/.test(value)) return ''; const hosts:Record<string,string>={instagram:'https://www.instagram.com/',tiktok:'https://www.tiktok.com/@',facebook:'https://www.facebook.com/',youtube:'https://www.youtube.com/@',pinterest:'https://www.pinterest.com/'};return hosts[platform] ? `${hosts[platform]}${encodeURIComponent(value)}`:''; }
+export const whatsappLink=(b:Pick<Business,'name'|'whatsapp'>)=>`https://wa.me/${b.whatsapp}?text=${encodeURIComponent(`Hello ${b.name}, I found your business on Valrex and would like to know more.`)}`;
+export const meta=(title:string,description:string)=>({meta:[{title:`${title} | Valrex`},{name:'description',content:description},{property:'og:title',content:`${title} | Valrex`},{property:'og:description',content:description},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]});
