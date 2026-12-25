@@ -1,29 +1,34 @@
-# Welcome to your Lovable project
+# Valrex
 
-This project was built with [Lovable](https://lovable.dev).
+Business discovery and marketing tools for Nigerian small businesses.
 
-## Build with Lovable
+## Features
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+- Discover businesses by name, category, and city.
+- View business details, products, social profiles, and contact options.
+- Save favourite businesses and browse community posts.
+- Manage a business listing, products, advertisements, and customer enquiries.
+- Draft short advertisements with the AI writing helper.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+## Technology
+
+- TanStack Start
+- React and TypeScript
+- Tailwind CSS
+- Bun
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Install [Bun](https://bun.sh/), then run:
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install
+bun run dev
 ```
 
-## Built with
+Run the production build and tests with:
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+```sh
+bun run build
+bun run test
+```
